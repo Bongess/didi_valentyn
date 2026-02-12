@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mám na tebe otázku 💖</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fecfef);
+    overflow: hidden;
+}
+
+/* Obrazovky */
+.screen {
+    position: absolute;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.6s ease;
+    pointer-events: none;
+}
+
+.screen.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+
+/* Růžový box místo bílého */
+.container {
+    background: linear-gradient(145deg, #ffd6e8, #ffc2df);
+    padding: 80px;
+    width: 650px;
+    max-width: 90%;
+    border-radius: 35px;
+    box-shadow: 0 25px 60px rgba(255, 0, 120, 0.25);
+    text-align: center;
+}
+
+h1 {
+    color: #c2185b;
+    font-size: 46px;
+    margin-bottom: 40px;
+}
+
+p {
+    font-size: 22px;
+    color: #880e4f;
+}
+
+.buttonRow {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 20px;
+}
+
+button {
+    padding: 18px 40px;
+    font-size: 22px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.nextBtn, #yesBtn {
+    background-color: #ff4d88;
+    color: white;
+}
+
+.nextBtn:hover, #yesBtn:hover {
+    background-color: #ff1a66;
+    transform: scale(1.1);
+}
+
+#noBtn {
+    background-color: #f8bbd0;
+    transition: left 0.25s ease, top 0.25s ease, transform 0.2s;
+}
+
+
+/* Větší GIF */
+.gif {
+    margin-top: 40px;
+    width: 450px;
+    max-width: 95%;
+}
+
+/* Srdíčka */
+.heart {
+    position: fixed;
+    top: -10px;
+    font-size: 20px;
+    animation: fall linear forwards;
+    z-index: 1;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen active" id="screen1">
+    <div class="container">
+        <h1>Potřebuju se tě na něco zeptat... 💭</h1>
+        <button class="nextBtn" onclick="nextScreen(2)">Další ➡️</button>
+    </div>
+</div>
+
+<div class="screen" id="screen2">
+    <div class="container">
+        <h1>Je to pro mě hodně důležité... ❤️</h1>
+        <button class="nextBtn" onclick="nextScreen(3)">Další ➡️</button>
+    </div>
+</div>
+
+<div class="screen" id="screen3">
+    <div class="container">
+        <h1>Tak se nadechni... 😳</h1>
+        <button class="nextBtn" onclick="nextScreen(4)">Jsem připravená ➡️</button>
+    </div>
+</div>
+
+<div class="screen" id="screen4">
+    <div class="container">
+        <h1>Budeš moje Valentýnka? 💖</h1>
+        <div class="buttonRow">
+            <button id="yesBtn">ANO ❤️</button>
+            <button id="noBtn">NE 🙈</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen5">
+    <div class="container">
+        <h1>Děkujuuu ❤️🥰</h1>
+        <p>Udělala jsi mě nejšťastnějším člověkem na světě 💕</p>
+        <img class="gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif">
+    </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+let isMoving = false;
+
+// Přechod mezi stránkami
+function nextScreen(number) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen" + number).classList.add("active");
+
+    if (number !== 4) {
+        noBtn.style.display = "none";
+        noBtn.style.position = "static";
+        isMoving = false;
+    } else {
+        noBtn.style.display = "inline-block";
+        noBtn.style.position = "static";
+        isMoving = false;
+    }
+}
+
+// Ujíždění
+noBtn.addEventListener("mouseenter", function() {
+
+    if (!isMoving) {
+        // při prvním hoveru přepneme na fixed a nastavíme aktuální pozici
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "fixed";
+        noBtn.style.left = rect.left + "px";
+        noBtn.style.top = rect.top + "px";
+        isMoving = true;
+    }
+
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+
+    const maxX = window.innerWidth - btnWidth;
+    const maxY = window.innerHeight - btnHeight;
+
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+});
+
+yesBtn.addEventListener("click", function() {
+    noBtn.style.display = "none";
+    nextScreen(5);
+    createHearts(300);
+});
+
+// Srdíčka
+function createHearts(amount) {
+    for (let i = 0; i < amount; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (20 + Math.random() * 40) + "px";
+        heart.style.animationDuration = (4 + Math.random() * 4) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 8000);
+    }
+}
+
+setInterval(() => createHearts(6), 800);
+</script>
+
+
+</body>
+</html>
